@@ -1,5 +1,11 @@
 # npm-pkg-lint changelog
 
+## 5.6.0 (2026-12-06)
+
+### Features
+
+- **deps:** bump tar from 7.5.24 to 8.0.2 ([abfc972](https://github.com/ext/npm-pkg-lint/commit/abfc9728f58af49f20f8e2fbaa5260d1708b20da))
+
 ## 5.5.1 (2026-11-28)
 
 ### Bug Fixes
