@@ -1,7 +1,6 @@
-import fs from "node:fs";
+import fs from "node:fs/promises";
 import { matchesGlob } from "node:path";
-import * as tar from "tar";
-import { type ReadEntry, Parser } from "tar";
+import { type ReadEntry, entries, list } from "tar";
 import { isBlacklisted } from "./blacklist";
 import { type Message } from "./message";
 import { type Result } from "./result";
@@ -34,10 +33,10 @@ function normalize(filename: string): string {
 
 export async function getFileList(filename: string): Promise<string[]> {
 	const entries: ReadEntry[] = [];
-	await tar.list({
+	await list({
 		file: filename,
 		strict: true,
-		onReadEntry(entry: ReadEntry) {
+		onEntry(entry: ReadEntry) {
 			entries.push(entry);
 		},
 	});
@@ -52,30 +51,18 @@ export async function getFileContent(
 	filenames: string[],
 ): Promise<Record<string, Buffer>> {
 	const contents: Record<string, Buffer> = {};
-
-	return new Promise((resolve, reject) => {
-		const t = new Parser({
-			filter(path): boolean {
-				return filenames.includes(normalize(path));
-			},
-		});
-		t.on("entry", (entry: tar.ReadEntry) => {
-			const p = normalize(entry.path);
-			contents[p] = Buffer.alloc(0);
-			entry.on("data", (data: Buffer) => {
-				contents[p] = Buffer.concat([contents[p], data]);
-			});
-			entry.on("error", (error) => {
-				/* eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- technical debt */
-				reject(error);
-			});
-		});
-		t.on("end", () => {
-			resolve(contents);
-		});
-		const rs = fs.createReadStream(tarball.filePath);
-		rs.pipe(t);
+	const input = await fs.readFile(tarball.filePath);
+	const archive = entries(input, {
+		file: tarball.filePath,
+		filter(path): boolean {
+			return filenames.includes(normalize(path));
+		},
 	});
+	for await (const entry of archive) {
+		const p = normalize(entry.path);
+		contents[p] = Buffer.from(await entry.bytes());
+	}
+	return contents;
 }
 
 function isAllowedFile(filename: string, allowedFiles: readonly string[]): boolean {
