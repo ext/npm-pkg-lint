@@ -7,13 +7,13 @@ import { type PackageJson } from "./types";
 vi.mock(import("tar"));
 
 vi.mocked(tar.list).mockImplementation((options) => {
-	const { onReadEntry } = options;
-	if (!onReadEntry) {
-		return;
+	const { onEntry } = options;
+	if (!onEntry) {
+		return Promise.resolve();
 	}
 	for (const filename of mockFilelist) {
 		/* eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- technical debt */
-		onReadEntry({
+		void onEntry({
 			path: filename,
 		} as ReadEntry);
 	}
