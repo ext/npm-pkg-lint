@@ -1,5 +1,11 @@
 # npm-pkg-lint changelog
 
+## 5.6.7 (2026-12-11)
+
+### Bug Fixes
+
+- **deps:** update dependency @html-validate/stylish to v6.2.0 ([d5ebae5](https://github.com/ext/npm-pkg-lint/commit/d5ebae5fce03f961e5976592c8f6c31d1500e148))
+
 ## 5.6.6 (2026-12-11)
 
 ### Bug Fixes
