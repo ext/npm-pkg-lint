@@ -70,7 +70,7 @@
     "find-up": "8.0.0",
     "nano-spawn": "3.0.0",
     "semver": "7.8.6",
-    "tar": "8.1.6",
+    "tar": "8.1.7",
     "tmp": "0.2.7"
   },
   "devDependencies": {
