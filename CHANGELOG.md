@@ -1,5 +1,11 @@
 # npm-pkg-lint changelog
 
+## 5.6.9 (2026-12-14)
+
+### Bug Fixes
+
+- **deps:** update dependency tar to v8.1.8 ([90b4ee6](https://github.com/ext/npm-pkg-lint/commit/90b4ee65120be97504a64b4365abfb5f15fa7b29))
+
 ## 5.6.8 (2026-12-11)
 
 ### Bug Fixes
