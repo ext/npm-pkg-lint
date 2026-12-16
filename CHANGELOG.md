@@ -1,5 +1,11 @@
 # npm-pkg-lint changelog
 
+## 5.6.10 (2026-12-16)
+
+### Bug Fixes
+
+- **deps:** update dependency @humanwhocodes/momoa to v3.3.16 ([46854ad](https://github.com/ext/npm-pkg-lint/commit/46854adf0bbc0df3af96c52b359487cc7416a0b7))
+
 ## 5.6.9 (2026-12-14)
 
 ### Bug Fixes
