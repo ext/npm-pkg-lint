@@ -1,5 +1,11 @@
 # npm-pkg-lint changelog
 
+## 5.6.12 (2026-12-20)
+
+### Bug Fixes
+
+- **deps:** update dependency tar to v8.1.10 ([a4ec684](https://github.com/ext/npm-pkg-lint/commit/a4ec68496c28d707dec85e14147c451ec6ae1869))
+
 ## 5.6.11 (2026-12-17)
 
 ### Bug Fixes
