@@ -42,7 +42,7 @@ function createEntry(
 		return null;
 	}
 
-	const minVersion = semver.minVersion(normalizedVersion);
+	const minVersion = normalizedVersion === "*" ? null : semver.minVersion(normalizedVersion);
 	return {
 		key,
 		name,
@@ -74,6 +74,14 @@ function* getDependencies(pkg: PackageJson): Generator<Dependency> {
 	}
 }
 
+async function resolveWildcard(name: string): Promise<string> {
+	/* The minimum of "*" is 0.0.0, which need not have been published.
+	 * Query the unversioned package to avoid fetching every manifest. */
+	const { versions, version } = await npmInfo(name);
+	const lowest = semver.minSatisfying(versions ?? [], "*");
+	return `${name}@${lowest ?? version}`;
+}
+
 export async function deprecatedDependency(
 	pkg: PackageJson,
 	pkgAst: DocumentNode,
@@ -88,8 +96,12 @@ export async function deprecatedDependency(
 			continue;
 		}
 
+		let spec = dependency.spec;
 		try {
-			const { deprecated } = await npmInfo(dependency.spec);
+			if (dependency.version === "*") {
+				spec = await resolveWildcard(dependency.name);
+			}
+			const { deprecated } = await npmInfo(spec);
 			if (!deprecated) {
 				continue;
 			}
@@ -97,7 +109,7 @@ export async function deprecatedDependency(
 			messages.push({
 				ruleId,
 				severity: 2,
-				message: `"${dependency.spec}" is deprecated and must not be used`,
+				message: `"${spec}" is deprecated and must not be used`,
 				line,
 				column,
 			});
@@ -110,7 +122,7 @@ export async function deprecatedDependency(
 				messages.push({
 					ruleId,
 					severity: 1,
-					message: `"${dependency.spec}" is not published to the NPM registry`,
+					message: `"${spec}" is not published to the NPM registry`,
 					line,
 					column,
 				});

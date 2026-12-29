@@ -4,6 +4,7 @@ import { persistentCacheGet, persistentCacheSet } from "./persistent-cache";
 
 export interface NpmInfo {
 	deprecated?: string;
+	versions?: string[];
 }
 
 export interface NpmInfoError {

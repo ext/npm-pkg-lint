@@ -344,6 +344,7 @@ Examples of obsolete packages:
 
 Disallows deprecated packages from being included as `dependencies`, `devDependencies` or `peerDependencies` entirely.
 These dependences are explicitly marked as deprecated by the package author.
+For a wildcard (`*`) dependency, the check uses the lowest published stable version.
 
 **Why?** Deprecated packages should be removed or replaced with alternatives as they are often unmaintained and might contain security vulnerabilities.
 
