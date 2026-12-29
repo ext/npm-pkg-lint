@@ -235,6 +235,25 @@ it("should report each missing sideEffects file or pattern", async () => {
 	]);
 });
 
+it("should keep checking files when sideEffects contains non-string entries", async () => {
+	expect.assertions(1);
+	setMockFiles(["dist/present.js"]);
+	const pkg = {
+		name: "mock-pkg",
+		version: "1.2.3",
+		sideEffects: ["./dist/present.js", null, 1, false, {}, "./dist/missing.js"],
+		man: "manual.1",
+	} as PackageJson;
+	const results = await verifyTarball(pkg, { filePath: "mock-path" }, { allowedFiles: [] });
+	expect(results[0]?.messages).toEqual([
+		expect.objectContaining({
+			ruleId: "no-missing-side-effects",
+			message: "./dist/missing.js (pkg.sideEffects) is not present in tarball",
+		}),
+		expect.objectContaining({ ruleId: "no-missing-man" }),
+	]);
+});
+
 it("should handle directories with index.js", async () => {
 	expect.assertions(1);
 	setMockFiles(["dist/index.js"]);

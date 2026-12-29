@@ -152,7 +152,8 @@ function* requiredFiles(pkg: PackageJson): Generator<RequiredFile> {
 		yield* yieldRequiredFiles(pkg.bin, { field: "bin", ruleId: "no-missing-binary" });
 	}
 	if (Array.isArray(pkg.sideEffects)) {
-		yield* yieldRequiredFiles(pkg.sideEffects, {
+		const files = pkg.sideEffects.filter((entry: unknown) => typeof entry === "string");
+		yield* yieldRequiredFiles(files, {
 			field: "sideEffects",
 			ruleId: "no-missing-side-effects",
 		});
