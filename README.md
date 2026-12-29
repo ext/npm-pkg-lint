@@ -161,6 +161,7 @@ Verifies the presence of files specified in:
 - `typings`
 - `bin`
 - `man`
+- `sideEffects` (each path or glob in an array must match a file in the tarball)
 
 ## `exports` paths
 

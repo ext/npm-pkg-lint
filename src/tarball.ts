@@ -151,12 +151,24 @@ function* requiredFiles(pkg: PackageJson): Generator<RequiredFile> {
 	if (pkg.bin) {
 		yield* yieldRequiredFiles(pkg.bin, { field: "bin", ruleId: "no-missing-binary" });
 	}
+	if (Array.isArray(pkg.sideEffects)) {
+		yield* yieldRequiredFiles(pkg.sideEffects, {
+			field: "sideEffects",
+			ruleId: "no-missing-side-effects",
+		});
+	}
 	if (pkg.man) {
 		yield* yieldRequiredFiles(pkg.man, { field: "man", ruleId: "no-missing-man" });
 	}
 }
 
-function fileExists(filelist: string[], filename: string): boolean {
+function fileExists(filelist: string[], { filename, field }: RequiredFile): boolean {
+	if (field === "sideEffects") {
+		/* Patterns without a slash apply to matching names in any directory. */
+		const pattern = filename.includes("/") ? filename.replace(/^\.\//, "") : `**/${filename}`;
+		return filelist.some((file) => matchesGlob(file, pattern));
+	}
+
 	/* strip leading ./ */
 	filename = filename.replace(/^\.\//, "");
 
@@ -203,7 +215,7 @@ export async function verifyTarball(
 	}
 
 	for (const requiredFile of requiredFiles(pkg)) {
-		if (!fileExists(filelist, requiredFile.filename)) {
+		if (!fileExists(filelist, requiredFile)) {
 			messages.push({
 				ruleId: requiredFile.ruleId,
 				severity: 2,

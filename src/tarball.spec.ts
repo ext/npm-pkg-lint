@@ -185,6 +185,10 @@ describe("should not return error if package.json references existing file", () 
 		${"exports (sugar)"}     | ${{ exports: "./index.js" }}
 		${"exports (subpath)"}   | ${{ exports: { ".": "./index.js", "./foo": "./dist/foo.js" } }}
 		${"exports (condition)"} | ${{ exports: { ".": { require: "./index.cjs", import: "./index.mjs" } } }}
+		${"sideEffects (true)"}  | ${{ sideEffects: true }}
+		${"sideEffects (false)"} | ${{ sideEffects: false }}
+		${"sideEffects (empty)"} | ${{ sideEffects: [] }}
+		${"sideEffects (files)"} | ${{ sideEffects: ["./index.js", "dist/foo.js", "./dist/*.js"] }}
 		${"exports (wildcard)"}  | ${{ exports: { "./foo/*": "./foo/*.js" } }}
 		${"exports (null)"}      | ${{ exports: { ".": null, "./foo": { condition: null } } }}
 		${"exports (nested)"}    | ${{ exports: { ".": { browser: { require: "./index.cjs" } } } }}
@@ -208,6 +212,27 @@ describe("should not return error if package.json references existing file", () 
 		const results = await verifyTarball(pkg, { filePath: "mock-path" }, { allowedFiles: [] });
 		expect(results).toEqual([]);
 	});
+});
+
+it("should report each missing sideEffects file or pattern", async () => {
+	expect.assertions(1);
+	setMockFiles(["dist/present.js", "dist/styles/theme.css"]);
+	const pkg: PackageJson = {
+		name: "mock-pkg",
+		version: "1.2.3",
+		sideEffects: ["./dist/present.js", "./dist/missing.js", "*.css", "./plugins/*.js"],
+	};
+	const results = await verifyTarball(pkg, { filePath: "mock-path" }, { allowedFiles: [] });
+	expect(results[0]?.messages).toEqual([
+		expect.objectContaining({
+			ruleId: "no-missing-side-effects",
+			message: "./dist/missing.js (pkg.sideEffects) is not present in tarball",
+		}),
+		expect.objectContaining({
+			ruleId: "no-missing-side-effects",
+			message: "./plugins/*.js (pkg.sideEffects) is not present in tarball",
+		}),
+	]);
 });
 
 it("should handle directories with index.js", async () => {
