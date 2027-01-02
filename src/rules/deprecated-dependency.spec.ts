@@ -47,6 +47,51 @@ it("should return error if dependency is deprecated", async () => {
 	]);
 });
 
+it("should check the lowest published stable version of a wildcard peer dependency", async () => {
+	expect.assertions(1);
+	const pkg: PackageJson = {
+		name: "my-app",
+		version: "1.0.0",
+		peerDependencies: { foo: "*" },
+	};
+	/* eslint-disable-next-line @typescript-eslint/no-unsafe-call -- technical debt */
+	npmInfoMockAdd("foo", {
+		name: "foo",
+		version: "2.0.0",
+		versions: ["2.0.0", "0.1.0-beta.1", "1.2.0", "1.0.1"],
+	});
+	/* eslint-disable-next-line @typescript-eslint/no-unsafe-call -- technical debt */
+	npmInfoMockAdd("foo@1.0.1", {
+		name: "foo",
+		version: "1.0.1",
+		deprecated: "use 2.0.0",
+	});
+	expect(await deprecatedDependency(pkg, generateAst(pkg), options)).toEqual([
+		expect.objectContaining({
+			ruleId: "no-deprecated-dependency",
+			message: '"foo@1.0.1" is deprecated and must not be used',
+		}),
+	]);
+});
+
+it("should accept a wildcard alias without a 0.0.0 release", async () => {
+	expect.assertions(1);
+	const pkg: PackageJson = {
+		name: "my-app",
+		version: "1.0.0",
+		dependencies: { alias: "npm:@scope/foo@*" },
+	};
+	/* eslint-disable-next-line @typescript-eslint/no-unsafe-call -- technical debt */
+	npmInfoMockAdd("@scope/foo", {
+		name: "@scope/foo",
+		version: "1.0.0",
+		versions: ["1.0.0"],
+	});
+	/* eslint-disable-next-line @typescript-eslint/no-unsafe-call -- technical debt */
+	npmInfoMockAdd("@scope/foo@1.0.0", { name: "@scope/foo", version: "1.0.0" });
+	expect(await deprecatedDependency(pkg, generateAst(pkg), options)).toEqual([]);
+});
+
 it("should skip npm: alias without a version specifier", async () => {
 	expect.assertions(2);
 	const pkg: PackageJson = {

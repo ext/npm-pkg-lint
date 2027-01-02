@@ -33,6 +33,7 @@ export interface PackageJson {
 	module?: string;
 	"jsnext:main"?: string;
 	exports?: string | null | PackageJsonExports;
+	sideEffects?: boolean | string[];
 	files?: string[];
 	types?: string;
 	typings?: string;
@@ -48,6 +49,7 @@ export interface PackageJson {
 	[key: string]:
 		| undefined
 		| null
+		| boolean
 		| string
 		| string[]
 		| Record<string, string>
